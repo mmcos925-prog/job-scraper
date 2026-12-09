@@ -93,7 +93,7 @@ TEK_QUERIES = ["help desk", "service desk", "desktop support", "IT support", "te
 # Entry-level, non-IT titles searched at the local employers (Kaiser, Sutter, John Muir, BART)
 ENTRY_QUERIES = ["environmental services", "housekeeping", "custodian", "janitor", "receptionist",
                  "cashier", "patient access", "front desk", "clerk", "transporter", "food service",
-                 "warehouse", "materials handler", "security officer", "electrician", "dispatcher"]
+                 "warehouse", "materials handler", "security officer", "electrician", "dispatcher", "maintenance"]
 
 
 def fetch_phenom(base, company, source, queries, size=100):
@@ -216,23 +216,29 @@ def fetch_johnmuir():
 
 
 # ---------------------------------------------------------------------------
-# BART (GovernmentJobs.com / NEOGOV)
+# Public agencies on GovernmentJobs.com (NEOGOV): BART, Contra Costa County, nearby cities
 # ---------------------------------------------------------------------------
-BART_ROW = re.compile(r'<li class="list-item"[^>]*>.*?href="(/careers/bartca/jobs/[^"]+)"[^>]*>(.*?)</a>'
-                      r'.*?<ul class="list-meta">(.*?)</ul>.*?<div class="list-entry">(.*?)</div>', re.S)
+NEOGOV_ROW = (r'<li class="list-item"[^>]*>.*?href="(/careers/{agency}/jobs/[^"]+)"[^>]*>(.*?)</a>'
+              r'.*?<ul class="list-meta">(.*?)</ul>.*?<div class="list-entry">(.*?)</div>')
 BART_SITES = [("met", "Oakland, CA"), ("headquarters", "Oakland, CA"), ("hayward", "Hayward, CA"),
               ("concord", "Concord, CA"), ("richmond", "Richmond, CA"), ("daly city", "Daly City, CA"),
               ("pittsburg", "Pittsburg, CA"), ("antioch", "Antioch, CA"), ("oakland", "Oakland, CA")]
+# Cities a Contra Costa County posting may name; anything else falls back to the agency's default city
+COUNTY_SITES = [(c, f"{c.title()}, CA") for c in (
+    "brentwood", "oakley", "antioch", "pittsburg", "bay point", "concord", "martinez", "pleasant hill",
+    "walnut creek", "richmond", "san pablo", "el cerrito", "hercules", "pinole", "danville", "san ramon",
+    "clayton", "lafayette", "orinda", "moraga", "discovery bay", "knightsen", "byron")]
 
 
-def fetch_bart():
+def fetch_neogov(agency, company, source, default_loc, sites=(), pages=5):
+    row = re.compile(NEOGOV_ROW.format(agency=re.escape(agency)), re.S)
     jobs, seen = [], set()
-    for page in range(1, 6):
+    for page in range(1, pages + 1):
         try:
-            html = _get(f"https://www.governmentjobs.com/careers/home/index?agency=bartca&sort=PostingDate"
+            html = _get(f"https://www.governmentjobs.com/careers/home/index?agency={agency}&sort=PostingDate"
                         f"&isDescendingSort=true&page={page}", headers={"X-Requested-With": "XMLHttpRequest"},
                         timeout=45)
-            rows = BART_ROW.findall(html)
+            rows = row.findall(html)
             new = [r for r in rows if r[0] not in seen]
             if not new:
                 break
@@ -242,18 +248,40 @@ def fetch_bart():
                 site = items[0] if items else ""
                 pay_line = next((x for x in items if "$" in x), "")
                 salary, sal_min = find_pay(pay_line)
-                loc = next((city for key, city in BART_SITES if key in site.lower()), "Bay Area (BART)")
+                loc = next((city for key, city in sites if key in site.lower()), default_loc)
                 jobs.append({
                     "title":       _text(title),
-                    "company":     "BART",
+                    "company":     company,
                     "location":    loc,
                     "url":         "https://www.governmentjobs.com" + href,
                     "salary":      salary,
                     "salary_min":  sal_min,
                     "description": f"{' '.join(items)} {_text(entry)[:1500]}".lower(),
-                    "source":      "BART Careers",
+                    "source":      source,
                 })
         except Exception as e:
-            print(f"  BART error (page {page}): {e}")
+            print(f"  {company} error (page {page}): {e}")
             break
+    return jobs
+
+
+def fetch_bart():
+    return fetch_neogov("bartca", "BART", "BART Careers", "Bay Area (BART)", BART_SITES)
+
+
+def fetch_contracosta():
+    return fetch_neogov("contracosta", "Contra Costa County", "Contra Costa County Careers", "Martinez, CA",
+                        COUNTY_SITES)
+
+
+# Nearby cities. If an agency name is wrong, GovernmentJobs returns no rows and this simply finds nothing.
+CITY_AGENCIES = [("brentwoodca", "City of Brentwood", "Brentwood, CA"),
+                 ("antiochca", "City of Antioch", "Antioch, CA"),
+                 ("pittsburgca", "City of Pittsburg", "Pittsburg, CA")]
+
+
+def fetch_cities():
+    jobs = []
+    for agency, company, loc in CITY_AGENCIES:
+        jobs += fetch_neogov(agency, company, f"{company} Careers", loc, pages=2)
     return jobs

@@ -28,6 +28,10 @@ POSITIVE = [
     (r"\baws\b|amazon web services", 2, "AWS"),
     (r"security\+|comptia", 2, "CompTIA"),
     (r"dispatcher|dispatch (center|operator|coordinator)", 3, "dispatch"),
+    (r"critical facilit|mission critical|data center (operations|technician|tech\b)", 3, "data center"),
+    (r"low[- ]voltage|security systems? tech|alarm (installer|technician|tech\b)|access control tech|fire alarm tech",
+     3, "low voltage / security systems"),
+    (r"electrician|electrical (experience|background|systems)|\bibew\b|nfpa 70e", 2, "electrical background"),
     (r"\balarm\b|central station|monitoring (center|operator|specialist|representative|agent)", 3, "alarm monitoring"),
     (r"\bgsoc\b|global security operations", 3, "GSOC"),
     (r"\bmsp\b|managed service provider", 1, "MSP"),
@@ -80,6 +84,8 @@ def score_job(job):
 # ---------------------------------------------------------------------------
 
 RESUME_TRACKS = [
+    (r"critical facilit|mission critical|low[- ]voltage|security systems? tech|alarm (installer|technician)|"
+     r"access control tech|fire alarm tech", "Trade/Facilities (ask Claude to make one)"),
     (r"\balarm\b|central station|security dispatch|\bgsoc\b|monitoring (center|operator|representative|agent)|911|emergency dispatch",
      "SOC Analyst"),
     (r"dispatcher", "IT Support (identity-focused)"),
@@ -179,7 +185,8 @@ def annotate(job):
 # Local entry-level (non-IT) jobs at nearby employers
 # ---------------------------------------------------------------------------
 
-LOCAL_EMPLOYERS = {"kaiser permanente", "sutter health", "john muir health", "bart", "amazon"}
+LOCAL_EMPLOYERS = {"kaiser permanente", "sutter health", "john muir health", "bart", "amazon",
+                   "contra costa county", "city of brentwood", "city of antioch", "city of pittsburg"}
 
 # (pattern, label, resume to send)
 LOCAL_ROLES = [

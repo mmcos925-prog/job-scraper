@@ -10,7 +10,8 @@ from pathlib import Path
 from html import escape
 
 from job_scoring import annotate, annotate_local, local_role
-from company_sources import fetch_amazon, fetch_teksystems, fetch_kaiser, fetch_sutter, fetch_johnmuir, fetch_bart
+from company_sources import (fetch_amazon, fetch_teksystems, fetch_kaiser, fetch_sutter, fetch_johnmuir, fetch_bart,
+                             fetch_contracosta, fetch_cities)
 from local_info import annual_from, commute_label, commute_minutes, pay_label, too_far, MAX_COMMUTE_MIN
 
 JOB_KEYWORDS = [
@@ -22,6 +23,9 @@ JOB_KEYWORDS = [
     "dispatcher",
     "alarm monitoring",
     "monitoring representative",
+    "data center technician",
+    "critical facilities technician",
+    "low voltage technician",
 ]
 
 LOCATIONS = ["Brentwood CA", "Antioch CA", "Concord CA", "Walnut Creek CA", "Livermore CA", "Pittsburg CA", "remote"]
@@ -788,9 +792,10 @@ def send_email(html_body, job_count, skipped, subject=None):
 
 def collect_jobs(mode):
     jobs = []
-    print("  Searching: Amazon, TEKsystems, Kaiser, Sutter, John Muir, BART")
+    print("  Searching: Amazon, TEKsystems, Kaiser, Sutter, John Muir, BART, Contra Costa County, nearby cities")
     for name, fetch in [("Amazon", fetch_amazon), ("TEKsystems", fetch_teksystems), ("Kaiser", fetch_kaiser),
-                        ("Sutter", fetch_sutter), ("John Muir", fetch_johnmuir), ("BART", fetch_bart)]:
+                        ("Sutter", fetch_sutter), ("John Muir", fetch_johnmuir), ("BART", fetch_bart),
+                        ("Contra Costa County", fetch_contracosta), ("Cities", fetch_cities)]:
         found = fetch()
         print(f"    {name}: {len(found)} postings")
         jobs += found
