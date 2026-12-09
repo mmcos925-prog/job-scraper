@@ -93,7 +93,7 @@ TEK_QUERIES = ["help desk", "service desk", "desktop support", "IT support", "te
 # Entry-level, non-IT titles searched at the local employers (Kaiser, Sutter, John Muir, BART)
 ENTRY_QUERIES = ["environmental services", "housekeeping", "custodian", "janitor", "receptionist",
                  "cashier", "patient access", "front desk", "clerk", "transporter", "food service",
-                 "warehouse", "materials handler", "security officer", "electrician"]
+                 "warehouse", "materials handler", "security officer", "electrician", "dispatcher"]
 
 
 def fetch_phenom(base, company, source, queries, size=100):

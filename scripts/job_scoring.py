@@ -27,6 +27,10 @@ POSITIVE = [
     (r"microsoft 365|office 365|\bm365\b|\bo365\b|intune", 2, "Microsoft 365"),
     (r"\baws\b|amazon web services", 2, "AWS"),
     (r"security\+|comptia", 2, "CompTIA"),
+    (r"dispatcher|dispatch (center|operator|coordinator)", 3, "dispatch"),
+    (r"\balarm\b|central station|monitoring (center|operator|specialist)", 3, "alarm monitoring"),
+    (r"\bgsoc\b|global security operations", 3, "GSOC"),
+    (r"\bmsp\b|managed service provider", 1, "MSP"),
     (r"overnight|night shift|graveyard|3rd shift|third shift", 2, "overnight"),
     (r"\bremote\b", 1, "remote"),
 ]
@@ -38,6 +42,7 @@ NEGATIVE = [
     (r"\b[34]\+? years", -2, "3-4 years"),
     (r"ts/sci|top secret|polygraph|clearance required|active (secret|clearance)", -5, "clearance"),
     (r"\bcissp\b|\bccnp\b", -2, "advanced cert"),
+    (r"truck|freight|\bcdl\b|load board|towing", -5, "trucking dispatch"),
 ]
 
 
@@ -64,6 +69,9 @@ def score_job(job):
 # ---------------------------------------------------------------------------
 
 RESUME_TRACKS = [
+    (r"\balarm\b|central station|security dispatch|\bgsoc\b|monitoring (center|operator)|911|emergency dispatch",
+     "SOC Analyst"),
+    (r"dispatcher", "IT Support (identity-focused)"),
     (r"\bnoc\b|network operations|\bsoc\b|security operations|911|monitoring", "NOC Technician"),
     (r"\biam\b|identity|access management|entra|azure ad|okta|provisioning", "IT Support (identity-focused)"),
     (r"help ?desk|service desk|desktop support|\bit support\b|technical support", "IT Support (identity-focused)"),
@@ -164,6 +172,7 @@ LOCAL_EMPLOYERS = {"kaiser permanente", "sutter health", "john muir health", "ba
 
 # (pattern, label, resume to send)
 LOCAL_ROLES = [
+    (r"dispatch", "dispatch", "Medical Telephone Operator"),
     (r"process assistant|learning ambassador|fulfillment|warehouse|sortation|delivery station|"
      r"transportation associate|\bdock\b|stow|outbound|inbound|ship(ping)? associate|receive",
      "Amazon warehouse", "Amazon Process Assistant"),
@@ -208,7 +217,7 @@ def local_role(job):
 
 HOSPITALS = {"kaiser permanente", "sutter health", "john muir health"}
 PRIORITY_TITLE = re.compile(r"environmental services|\bevs\b|housekeep|custodian|janitor|"
-                            r"cashier|receptionist|front desk", re.I)
+                            r"cashier|receptionist|front desk|dispatch", re.I)
 PRIORITY_FLOOR = 10  # matches the fast-alert cutoff in job_scraper.py
 
 

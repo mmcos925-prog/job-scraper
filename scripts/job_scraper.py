@@ -18,6 +18,8 @@ JOB_KEYWORDS = [
     "IT support specialist",
     "help desk technician",
     "entry level cloud security analyst",
+    "alarm dispatcher",
+    "dispatcher",
 ]
 
 LOCATIONS = ["Brentwood CA", "Antioch CA", "Concord CA", "Walnut Creek CA", "Livermore CA", "Pittsburg CA", "remote"]
@@ -107,8 +109,12 @@ IT_KEYWORDS = [
     "cloud", "security", "it ", "helpdesk", "help desk", "support",
     "network", "cyber", "analyst", "engineer", "technician", "specialist",
     " soc", "soc ", "aws", "azure", "linux", "system", "information technology",
-    "devops", "infrastructure", "database", "software", "developer"
+    "devops", "infrastructure", "database", "software", "developer",
+    "dispatch", "alarm", "monitoring"
 ]
+
+# Dispatch jobs we don't want: trucking/freight load boards, drivers, towing
+NON_FIT_DISPATCH = ["truck", "freight", "load board", "logistics dispatcher", "cdl", "towing", "driver", "fleet"]
 
 def is_entry_level(job):
     title    = job.get("title", "").lower()
@@ -116,6 +122,9 @@ def is_entry_level(job):
 
     # Must be IT-related
     if not any(kw in combined for kw in IT_KEYWORDS):
+        return False
+
+    if "dispatch" in title and any(w in title for w in NON_FIT_DISPATCH):
         return False
 
     # Only check experience blockers against TITLE not full description
