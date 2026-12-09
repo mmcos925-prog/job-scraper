@@ -20,6 +20,8 @@ JOB_KEYWORDS = [
     "entry level cloud security analyst",
     "alarm dispatcher",
     "dispatcher",
+    "alarm monitoring",
+    "monitoring representative",
 ]
 
 LOCATIONS = ["Brentwood CA", "Antioch CA", "Concord CA", "Walnut Creek CA", "Livermore CA", "Pittsburg CA", "remote"]

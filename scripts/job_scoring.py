@@ -28,7 +28,7 @@ POSITIVE = [
     (r"\baws\b|amazon web services", 2, "AWS"),
     (r"security\+|comptia", 2, "CompTIA"),
     (r"dispatcher|dispatch (center|operator|coordinator)", 3, "dispatch"),
-    (r"\balarm\b|central station|monitoring (center|operator|specialist)", 3, "alarm monitoring"),
+    (r"\balarm\b|central station|monitoring (center|operator|specialist|representative|agent)", 3, "alarm monitoring"),
     (r"\bgsoc\b|global security operations", 3, "GSOC"),
     (r"\bmsp\b|managed service provider", 1, "MSP"),
     (r"overnight|night shift|graveyard|3rd shift|third shift", 2, "overnight"),
@@ -43,7 +43,15 @@ NEGATIVE = [
     (r"ts/sci|top secret|polygraph|clearance required|active (secret|clearance)", -5, "clearance"),
     (r"\bcissp\b|\bccnp\b", -2, "advanced cert"),
     (r"truck|freight|\bcdl\b|load board|towing", -5, "trucking dispatch"),
+    (r"bilingual|spanish (required|fluency)|fluent in spanish", -3, "bilingual required"),
 ]
+
+
+# Alarm and security monitoring companies: their dispatch and monitoring jobs are a direct path into GSOC/SOC work
+ALARM_COMPANIES = re.compile(
+    r"bay alarm|\badt\b|vivint|brinks home|securitas|allied universal|johnson controls|pinkerton|"
+    r"guardian protection|vector security|simplisafe|frontpoint|cops monitoring|rapid response monitoring|"
+    r"affiliated monitoring|monitronics|alarm\.com|protection one|sonitrol|pye[- ]barker|g4s|garda", re.I)
 
 
 def score_job(job):
@@ -57,6 +65,9 @@ def score_job(job):
             pts = points * 2 if re.search(pattern, title) else points
             score += pts
             reasons.append(label)
+    if ALARM_COMPANIES.search(job.get("company") or ""):
+        score += 3
+        reasons.append("alarm/security company")
     for pattern, points, label in NEGATIVE:
         if re.search(pattern, text):
             score += points
@@ -69,7 +80,7 @@ def score_job(job):
 # ---------------------------------------------------------------------------
 
 RESUME_TRACKS = [
-    (r"\balarm\b|central station|security dispatch|\bgsoc\b|monitoring (center|operator)|911|emergency dispatch",
+    (r"\balarm\b|central station|security dispatch|\bgsoc\b|monitoring (center|operator|representative|agent)|911|emergency dispatch",
      "SOC Analyst"),
     (r"dispatcher", "IT Support (identity-focused)"),
     (r"\bnoc\b|network operations|\bsoc\b|security operations|911|monitoring", "NOC Technician"),
@@ -112,7 +123,7 @@ TRUSTED_HOSTS = [
     "adp.com", "paylocity.com", "bamboohr.com", "ultipro.com", "ukg.com",
     "indeed.com", "linkedin.com", "dice.com", "usajobs.gov", "remoteok.com",
     "weworkremotely.com", "remotive.com", "adzuna.com", "ziprecruiter.com", "glassdoor.com",
-    "amazon.jobs", "kaiserpermanentejobs.org", "sutterhealth.org", "governmentjobs.com", "kaiserpermanente.org", "teksystems.com", "careerbuilder.com", "monster.com", "simplyhired.com",
+    "amazon.jobs", "jobs.adt.com", "jobvite.com", "kaiserpermanentejobs.org", "sutterhealth.org", "governmentjobs.com", "kaiserpermanente.org", "teksystems.com", "careerbuilder.com", "monster.com", "simplyhired.com",
 ]
 
 # Matched against the site's own name (e.g. "avalara-careers" in avalara-careers.com),
