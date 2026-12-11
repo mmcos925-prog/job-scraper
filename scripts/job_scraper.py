@@ -26,6 +26,8 @@ JOB_KEYWORDS = [
     "data center technician",
     "critical facilities technician",
     "low voltage technician",
+    "bank teller",
+    "member service representative",
 ]
 
 LOCATIONS = ["Brentwood CA", "Antioch CA", "Concord CA", "Walnut Creek CA", "Livermore CA", "Pittsburg CA", "remote"]

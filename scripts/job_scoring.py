@@ -69,6 +69,10 @@ def score_job(job):
             pts = points * 2 if re.search(pattern, title) else points
             score += pts
             reasons.append(label)
+    if re.search(r"\bbank\b|banking|credit union|financial institution",
+                 f"{job.get('company') or ''} {job.get('title', '')}", re.I):
+        score += 2
+        reasons.append("bank / credit union")
     if ALARM_COMPANIES.search(job.get("company") or ""):
         score += 3
         reasons.append("alarm/security company")
@@ -220,11 +224,20 @@ IT_TITLE = re.compile(r"\bit\b|help ?desk|service desk|desktop|technician|engine
                       r"systems|software|security analyst|cyber|cloud", re.I)
 
 
+# Entry-level bank and credit union branch jobs, from any employer near home (builds customer service experience)
+BANK_TITLES = re.compile(r"\bteller\b|personal banker|universal banker|relationship banker|banking associate|"
+                         r"banker associate|member service(s)? (representative|rep|specialist)|"
+                         r"financial service(s)? representative|branch associate", re.I)
+BANK_RESUME = "Kaiser Receptionist (customer service / cashier)"
+
+
 def local_role(job):
     """Return (label, resume) if the title is an entry-level local role, else None."""
+    title = job.get("title", "").lower()
+    if BANK_TITLES.search(title) and not LOCAL_EXCLUDE.search(title):
+        return "bank / credit union", BANK_RESUME
     if (job.get("company") or "").lower() not in LOCAL_EMPLOYERS:
         return None
-    title = job.get("title", "").lower()
     if LOCAL_EXCLUDE.search(title) or IT_TITLE.search(title):
         return None
     for pattern, label, resume in LOCAL_ROLES:
@@ -236,6 +249,7 @@ def local_role(job):
 HOSPITALS = {"kaiser permanente", "sutter health", "john muir health"}
 PRIORITY_TITLE = re.compile(r"environmental services|\bevs\b|housekeep|custodian|janitor|"
                             r"cashier|receptionist|front desk|dispatch", re.I)
+CREDIT_UNION = re.compile(r"credit union|\bpatelco\b|golden 1|travis credit|\bfcu\b", re.I)
 PRIORITY_FLOOR = 10  # matches the fast-alert cutoff in job_scraper.py
 
 
@@ -261,6 +275,11 @@ def score_local(job, commute_min):
         score, reasons = score - 2, reasons + ["-on-call/per diem"]
     # Housekeeping and cashier/front desk jobs at the hospitals are always strong matches,
     # so they land near the top of the digest and trigger fast alerts.
+    if label == "bank / credit union":
+        if CREDIT_UNION.search(f"{job.get('company', '')} {text}"):
+            score, reasons = score + 2, reasons + ["credit union"]
+        if re.search(r"no sales goals|non-commission|no quotas", text):
+            score, reasons = score + 1, reasons + ["no sales quotas"]
     if is_hospital_priority(job):
         score, reasons = max(score, PRIORITY_FLOOR), ["hospital priority"] + reasons
     return score, reasons
