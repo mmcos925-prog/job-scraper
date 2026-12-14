@@ -26,6 +26,8 @@ JOB_KEYWORDS = [
     "SOC analyst",
     "junior system administrator",
     "IT apprentice",
+    "technology technician",           # the usual school district title (Antioch USD, Brentwood USD, ...)
+    "computer and network technician", # community college title (Los Medanos / Contra Costa CCD)
     "IAM analyst",
     "entry level cloud security analyst",
     "alarm dispatcher",

@@ -15,6 +15,7 @@ POSITIVE = [
     (r"help ?desk|service desk", 3, "help desk"),
     (r"desktop support|deskside", 3, "desktop support"),
     (r"\bit support\b|technical support|support (specialist|technician|analyst|associate)|\bit technician\b|"
+     r"technology (technician|support)|computer (and|&) network tech|"
      r"\bit specialist\b|computer technician|\bpc technician\b", 3, "IT support"),
     (r"apprentice|internship|\bintern\b|trainee|no experience (required|necessary)|will train|paid training|"
      r"training provided", 2, "training provided"),
@@ -54,6 +55,11 @@ NEGATIVE = [
 ]
 
 
+# Schools hire IT techs with a high school diploma, good benefits and steady hours
+SCHOOLS = re.compile(r"school district|unified|union high|community college|college district|los medanos|"
+                     r"edjoin\.org|\busd\b", re.I)
+
+
 # Alarm and security monitoring companies: their dispatch and monitoring jobs are a direct path into GSOC/SOC work
 ALARM_COMPANIES = re.compile(
     r"bay alarm|\badt\b|vivint|brinks home|securitas|allied universal|johnson controls|pinkerton|"
@@ -76,6 +82,9 @@ def score_job(job):
                  f"{job.get('company') or ''} {job.get('title', '')}", re.I):
         score += 2
         reasons.append("bank / credit union")
+    if SCHOOLS.search(f"{job.get('company') or ''} {job.get('url') or ''}"):
+        score += 2
+        reasons.append("school district / college")
     if ALARM_COMPANIES.search(job.get("company") or ""):
         score += 3
         reasons.append("alarm/security company")
@@ -136,7 +145,7 @@ TRUSTED_HOSTS = [
     "adp.com", "paylocity.com", "bamboohr.com", "ultipro.com", "ukg.com",
     "indeed.com", "linkedin.com", "dice.com", "usajobs.gov", "remoteok.com",
     "weworkremotely.com", "remotive.com", "adzuna.com", "ziprecruiter.com", "glassdoor.com",
-    "amazon.jobs", "jobs.adt.com", "jobvite.com", "kaiserpermanentejobs.org", "sutterhealth.org", "governmentjobs.com", "kaiserpermanente.org", "teksystems.com", "careerbuilder.com", "monster.com", "simplyhired.com",
+    "amazon.jobs", "edjoin.org", "jobs.adt.com", "jobvite.com", "kaiserpermanentejobs.org", "sutterhealth.org", "governmentjobs.com", "kaiserpermanente.org", "teksystems.com", "careerbuilder.com", "monster.com", "simplyhired.com",
 ]
 
 # Matched against the site's own name (e.g. "avalara-careers" in avalara-careers.com),
