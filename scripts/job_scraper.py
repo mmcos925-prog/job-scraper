@@ -190,7 +190,7 @@ def fetch_adzuna(keyword, location):
         url   = (
             f"https://api.adzuna.com/v1/api/jobs/us/search/1"
             f"?app_id={ADZUNA_APP_ID}&app_key={ADZUNA_APP_KEY}"
-            f"&results_per_page=10&what={query}&where={loc}"
+            f"&results_per_page=20&what={query}&where={loc}"
             f"&sort_by=date&max_days_old=1"
         )
         with urllib.request.urlopen(url, timeout=10) as r:
