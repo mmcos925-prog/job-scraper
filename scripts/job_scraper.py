@@ -28,6 +28,8 @@ JOB_KEYWORDS = [
     "IT apprentice",
     "technology technician",           # the usual school district title (Antioch USD, Brentwood USD, ...)
     "computer and network technician", # community college title (Los Medanos / Contra Costa CCD)
+    "geek squad",                      # Best Buy in-store tech support
+    "apple technical specialist",      # Apple Store tech/customer support
     "IAM analyst",
     "entry level cloud security analyst",
     "alarm dispatcher",
@@ -44,7 +46,8 @@ JOB_KEYWORDS = [
 LOCATIONS = ["Brentwood CA", "Antioch CA", "Concord CA", "Walnut Creek CA", "Livermore CA", "Pittsburg CA", "remote"]
 MIN_SALARY = 40000
 LOCAL_ONLY_KEYWORDS = {"bank teller", "member service representative", "low voltage technician",
-                       "critical facilities technician", "dispatcher"}
+                       "critical facilities technician", "dispatcher",
+                       "geek squad", "apple technical specialist"}
 
 BLOCKED_EXPERIENCE = [
     "5+ years", "6+ years", "7+ years", "8+ years", "9+ years", "10+ years",

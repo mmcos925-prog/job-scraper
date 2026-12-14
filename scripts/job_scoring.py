@@ -15,7 +15,7 @@ POSITIVE = [
     (r"help ?desk|service desk", 3, "help desk"),
     (r"desktop support|deskside", 3, "desktop support"),
     (r"\bit support\b|technical support|support (specialist|technician|analyst|associate)|\bit technician\b|"
-     r"technology (technician|support)|computer (and|&) network tech|"
+     r"technology (technician|support)|computer (and|&) network tech|geek squad|technical specialist|"
      r"\bit specialist\b|computer technician|\bpc technician\b", 3, "IT support"),
     (r"apprentice|internship|\bintern\b|trainee|no experience (required|necessary)|will train|paid training|"
      r"training provided", 2, "training provided"),
@@ -104,10 +104,10 @@ RESUME_TRACKS = [
      r"access control tech|fire alarm tech", "Trade/Facilities (ask Claude to make one)"),
     (r"\balarm\b|central station|security dispatch|\bgsoc\b|monitoring (center|operator|representative|agent)|911|emergency dispatch",
      "SOC Analyst"),
-    (r"dispatcher", "IT Support (identity-focused)"),
+    (r"dispatcher|geek squad|technical specialist|\bgenius\b|tech support", "Tech Support (customer service)"),
     (r"\bnoc\b|network operations|\bsoc\b|security operations|911|monitoring", "NOC Technician"),
     (r"\biam\b|identity|access management|entra|azure ad|okta|provisioning", "IT Support (identity-focused)"),
-    (r"help ?desk|service desk|desktop support|\bit support\b|technical support", "IT Support (identity-focused)"),
+    (r"help ?desk|service desk|desktop support|\bit support\b|technical support|technology technician", "Tech Support (customer service)"),
     (r"\bfield\b|deployment|imaging|refresh|warehouse|fulfillment|data center", "Field IT Technician"),
     (r"cloud|\baws\b|security analyst|cyber", "Cloud Security (v4)"),
 ]
@@ -121,7 +121,7 @@ def pick_resume(job):
     for pattern, name in RESUME_TRACKS:
         if re.search(pattern, text):
             return name
-    return "IT Support (identity-focused)"
+    return "Tech Support (customer service)"
 
 
 # ---------------------------------------------------------------------------
@@ -240,7 +240,7 @@ IT_TITLE = re.compile(r"\bit\b|help ?desk|service desk|desktop|technician|engine
 BANK_TITLES = re.compile(r"\bteller\b|personal banker|universal banker|relationship banker|banking associate|"
                          r"banker associate|member service(s)? (representative|rep|specialist)|"
                          r"financial service(s)? representative|branch associate", re.I)
-BANK_RESUME = "Kaiser Receptionist (customer service / cashier)"
+BANK_RESUME = "Tech Support (customer service)"
 
 
 def local_role(job):
@@ -261,6 +261,9 @@ def local_role(job):
 HOSPITALS = {"kaiser permanente", "sutter health", "john muir health"}
 PRIORITY_TITLE = re.compile(r"environmental services|\bevs\b|housekeep|custodian|janitor|"
                             r"cashier|receptionist|front desk|dispatch", re.I)
+# Big employers with large IT teams and internal job boards: a non-IT job here is a path into IT
+STEPPING_STONE = re.compile(r"\bamazon\b|kaiser|sutter|john muir|bay alarm|contra costa county|\bbart\b|"
+                            r"wells fargo|bank of america|chase|best buy|\bapple\b", re.I)
 CREDIT_UNION = re.compile(r"credit union|\bpatelco\b|golden 1|travis credit|\bfcu\b", re.I)
 PRIORITY_FLOOR = 10  # matches the fast-alert cutoff in job_scraper.py
 
@@ -287,6 +290,8 @@ def score_local(job, commute_min):
         score, reasons = score - 2, reasons + ["-on-call/per diem"]
     # Housekeeping and cashier/front desk jobs at the hospitals are always strong matches,
     # so they land near the top of the digest and trigger fast alerts.
+    if STEPPING_STONE.search(job.get("company") or ""):
+        score, reasons = score + 2, reasons + ["stepping stone to internal IT"]
     if label == "bank / credit union":
         if CREDIT_UNION.search(f"{job.get('company', '')} {text}"):
             score, reasons = score + 2, reasons + ["credit union"]
