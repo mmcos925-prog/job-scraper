@@ -118,10 +118,12 @@ IT_KEYWORDS = [
     "network", "cyber", "analyst", "engineer", "technician", "specialist",
     " soc", "soc ", "aws", "azure", "linux", "system", "information technology",
     "devops", "infrastructure", "database", "software", "developer",
-    "dispatch", "alarm", "monitoring"
+    "dispatch", "alarm", "alarm monitoring", "monitoring center", "monitoring representative",
+    "monitoring agent", "monitoring operator"
 ]
 
 # Dispatch jobs we don't want: trucking/freight load boards, drivers, towing
+NOT_A_FIT_TITLE = re.compile(r"\b(driver|drivers|owner operators?|otr|cdl|trucker|truck|courier|delivery associate)\b")
 NON_FIT_DISPATCH = ["truck", "freight", "load board", "logistics dispatcher", "cdl", "towing", "driver", "fleet"]
 
 def is_entry_level(job):
@@ -133,6 +135,9 @@ def is_entry_level(job):
         return False
 
     if "dispatch" in title and any(w in title for w in NON_FIT_DISPATCH):
+        return False
+    # Driving jobs come in through the dispatch searches; none of them fit
+    if NOT_A_FIT_TITLE.search(title):
         return False
 
     # Only check experience blockers against TITLE not full description
@@ -877,6 +882,9 @@ def main():
         job = annotate(job)
         if job["score"] <= 0 and job["source"] in ("Amazon Jobs", "Kaiser Careers", "TEKsystems"):
             skipped += 1  # employer sites return every kind of job; keep only ones with some IT match
+            continue
+        if job["score"] < 0:
+            skipped += 1  # more red flags than matches (management, senior, unrelated field): not worth showing
             continue
         if mode == "alert":
             # Only strong, clean matches are alerted and marked seen; the rest wait for the daily digest.
