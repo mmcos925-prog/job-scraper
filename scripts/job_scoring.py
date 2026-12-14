@@ -14,7 +14,10 @@ from urllib.parse import urlparse
 POSITIVE = [
     (r"help ?desk|service desk", 3, "help desk"),
     (r"desktop support|deskside", 3, "desktop support"),
-    (r"\bit support\b|technical support|support (specialist|technician|analyst|associate)|\bit technician\b", 3, "IT support"),
+    (r"\bit support\b|technical support|support (specialist|technician|analyst|associate)|\bit technician\b|"
+     r"\bit specialist\b|computer technician|\bpc technician\b", 3, "IT support"),
+    (r"apprentice|internship|\bintern\b|trainee|no experience (required|necessary)|will train|paid training|"
+     r"training provided", 2, "training provided"),
     (r"\bfield\b.*technician|deployment|imaging|data center", 2, "field/deployment"),
     (r"\btier (1|i)\b|\blevel (1|i)\b|\bl1\b", 2, "tier 1"),
     (r"entry[- ]level|early[- ]career|junior|\bjr\.?\b", 2, "entry level"),

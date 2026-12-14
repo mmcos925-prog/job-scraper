@@ -15,9 +15,18 @@ from company_sources import (fetch_amazon, fetch_teksystems, fetch_kaiser, fetch
 from local_info import annual_from, commute_label, commute_minutes, pay_label, too_far, MAX_COMMUTE_MIN
 
 JOB_KEYWORDS = [
-    "IAM analyst",
+    # Entry-level IT, every common title
     "IT support specialist",
     "help desk technician",
+    "desktop support technician",
+    "service desk analyst",
+    "technical support specialist",
+    "IT technician",
+    "NOC technician",
+    "SOC analyst",
+    "junior system administrator",
+    "IT apprentice",
+    "IAM analyst",
     "entry level cloud security analyst",
     "alarm dispatcher",
     "dispatcher",
@@ -32,6 +41,8 @@ JOB_KEYWORDS = [
 
 LOCATIONS = ["Brentwood CA", "Antioch CA", "Concord CA", "Walnut Creek CA", "Livermore CA", "Pittsburg CA", "remote"]
 MIN_SALARY = 40000
+LOCAL_ONLY_KEYWORDS = {"bank teller", "member service representative", "low voltage technician",
+                       "critical facilities technician", "dispatcher"}
 
 BLOCKED_EXPERIENCE = [
     "5+ years", "6+ years", "7+ years", "8+ years", "9+ years", "10+ years",
@@ -165,8 +176,13 @@ def meets_salary(job):
     return sal >= MIN_SALARY
 
 
+# Adzuna's free plan allows about 250 calls a day; a full digest uses ~140, so only the first digest
+# of each day searches Adzuna (later re-runs still search every other source).
+ADZUNA_TODAY = True
+
+
 def fetch_adzuna(keyword, location):
-    if not ADZUNA_APP_ID or not ADZUNA_APP_KEY:
+    if not ADZUNA_APP_ID or not ADZUNA_APP_KEY or not ADZUNA_TODAY:
         return []
     try:
         query = urllib.parse.quote(keyword)
@@ -811,7 +827,9 @@ def collect_jobs(mode):
 
     for keyword in JOB_KEYWORDS:
         print(f"  Searching: {keyword}")
-        for loc in LOCATIONS:
+        # Branch, dispatch and trade jobs are in-person: skip the "remote" search for them to save API calls
+        locs = [l for l in LOCATIONS if l != "remote"] if keyword in LOCAL_ONLY_KEYWORDS else LOCATIONS
+        for loc in locs:
             jobs += fetch_adzuna(keyword, loc)
             jobs += fetch_indeed(keyword, loc)
         jobs += fetch_dice(keyword)
@@ -836,6 +854,10 @@ def main():
     if mode == "alert" and now_utc.hour >= DIGEST_HOUR_UTC and digest_marker not in seen:
         print("Today's digest hasn't been sent yet - sending it now instead of an alert")
         mode = "digest"
+    global ADZUNA_TODAY
+    ADZUNA_TODAY = digest_marker not in seen
+    if mode == "digest" and not ADZUNA_TODAY:
+        print("Today's Adzuna searches already ran - skipping Adzuna to stay under its daily limit")
     print(f"Starting job search ({mode}) - {datetime.now().strftime('%Y-%m-%d %H:%M')}")
     all_jobs = deduplicate(collect_jobs(mode))
     print(f"Found {len(all_jobs)} unique postings before filtering")
